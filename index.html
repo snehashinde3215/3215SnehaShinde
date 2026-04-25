@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Sneha Ice Cream App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:linear-gradient(to right,#ffe6f0,#e6f7ff);
+}
+
+header{
+background:linear-gradient(to right,#ff4da6,#4dd2ff);
+color:white;
+text-align:center;
+padding:15px;
+font-size:28px;
+font-weight:bold;
+}
+
+nav{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+background:white;
+padding:10px;
+}
+
+nav button{
+margin:5px;
+padding:10px;
+border:none;
+background:#ff66b2;
+color:white;
+border-radius:10px;
+cursor:pointer;
+}
+
+nav button:hover{background:#ff3385;}
+
+#search{
+width:60%;
+margin:10px auto;
+display:block;
+padding:10px;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+.container{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+}
+
+.card{
+background:white;
+width:220px;
+margin:10px;
+padding:10px;
+border-radius:15px;
+box-shadow:0 0 10px gray;
+text-align:center;
+}
+
+.card img{
+width:100%;
+height:150px;
+object-fit:cover;
+border-radius:10px;
+}
+
+button{
+cursor:pointer;
+}
+
+.add{background:#4dd2ff;border:none;padding:7px;border-radius:8px;}
+.buy{background:#00cc66;color:white;border:none;padding:7px;border-radius:8px;margin-left:5px;}
+
+#cart{
+position:fixed;
+right:10px;
+top:80px;
+background:white;
+padding:10px;
+width:240px;
+border-radius:10px;
+box-shadow:0 0 10px gray;
+}
+
+.hidden{display:none;}
+
+#offers{
+display:none;
+background:#fff3cd;
+padding:10px;
+text-align:center;
+font-weight:bold;
+}
+
+#track{
+position:fixed;
+bottom:10px;
+left:10px;
+background:white;
+padding:10px;
+border-radius:10px;
+box-shadow:0 0 10px gray;
+width:220px;
+}
+
+footer{
+background:#ff4da6;
+color:white;
+text-align:center;
+padding:15px;
+margin-top:20px;
+}
+
+.star{
+color:gold;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>🍦 Sneha Ice Cream World 🍦</header>
+
+<input id="search" placeholder="Search ice cream..." onkeyup="searchItems()">
+
+<nav>
+<button onclick="filterAll()">Home</button>
+<button onclick="toggleOffers()">Offers 🎁</button>
+<button onclick="toggleCart()">Cart 🛒</button>
+<button onclick="login()">Login 👤</button>
+</nav>
+
+<div id="offers">
+🎉 Buy 2 Get 1 Free<br>
+🍦 20% Off Mango Items<br>
+🚚 Free Delivery Above ₹200
+</div>
+
+<div class="container" id="products"></div>
+
+<div id="cart" class="hidden">
+<h3>Cart 🛒</h3>
+<div id="cartItems"></div>
+<p id="total"></p>
+<button onclick="checkout()">Pay Now 💳</button>
+</div>
+
+<div id="track" class="hidden"></div>
+
+<footer>
+📞 snehaicecream@gmail.com | 📍 Panvel | 🍦 Sneha Ice Cream
+</footer>
+
+<script>
+
+let items=[
+{name:"Vanilla Bliss",price:50,img:"https://images.unsplash.com/photo-1563805042-7684c019e1cb"},
+{name:"Chocolate Dream",price:60,img:"https://images.unsplash.com/photo-1505253213348-cd54c92b37b9"},
+{name:"Strawberry Delight",price:70,img:"https://images.unsplash.com/photo-1488900128323-21503983a07e"},
+{name:"Mango Cup",price:55,img:"https://images.unsplash.com/photo-1560008581-09826d1de69e"},
+{name:"Blueberry Ice",price:80,img:"https://images.unsplash.com/photo-1514516870926-2066e0b9b8b0"},
+{name:"Cone Surprise",price:40,img:"https://images.unsplash.com/photo-1570197788417-0e82375c9371"},
+{name:"Butterscotch Crunch",price:65,img:"https://images.unsplash.com/photo-1551024601-bec78aea704b"},
+{name:"Pista Special",price:75,img:"https://images.unsplash.com/photo-1612204074272-1b0f2f1d1f34"}
+];
+
+let cart=[];
+
+function display(list){
+let box=document.getElementById("products");
+box.innerHTML="";
+list.forEach((i,index)=>{
+box.innerHTML+=`
+<div class="card">
+<img src="${i.img}">
+<h3>${i.name}</h3>
+<p>₹${i.price}</p>
+<button class="add" onclick="add(${index})">Add</button>
+<button class="buy" onclick="buy(${index})">Buy</button>
+<div onclick="rate(this)">⭐⭐⭐⭐⭐</div>
+</div>`;
+});
+}
+
+display(items);
+
+function add(i){
+cart.push(items[i]);
+updateCart();
+alert("Added 🍦");
+}
+
+function buy(i){
+startOrder(items[i]);
+}
+
+function updateCart(){
+let c=document.getElementById("cartItems");
+c.innerHTML="";
+let total=0;
+
+cart.forEach(i=>{
+total+=i.price;
+c.innerHTML+=`<p>${i.name} ₹${i.price}</p>`;
+});
+
+document.getElementById("total").innerHTML="Total ₹"+total;
+}
+
+function toggleCart(){
+document.getElementById("cart").classList.toggle("hidden");
+updateCart();
+}
+
+function filterAll(){
+display(items);
+}
+
+function searchItems(){
+let val=document.getElementById("search").value.toLowerCase();
+display(items.filter(i=>i.name.toLowerCase().includes(val)));
+}
+
+function toggleOffers(){
+let o=document.getElementById("offers");
+o.style.display=o.style.display==="block"?"none":"block";
+}
+
+function checkout(){
+if(cart.length==0){alert("Cart empty");return;}
+alert("Payment Successful 💳");
+invoice();
+startOrder(cart[0]);
+cart=[];
+updateCart();
+}
+
+function invoice(){
+let w=window.open();
+w.document.write("<h1>🍦 Sneha Ice Cream Invoice</h1>");
+w.document.write("<p>Thank you for your order!</p>");
+w.print();
+}
+
+function login(){
+let name=prompt("Enter your name");
+alert("Welcome "+name+" 🍦");
+}
+
+function startOrder(item){
+let box=document.getElementById("track");
+box.classList.remove("hidden");
+
+let steps=["Preparing 🍦","Packing 📦","Out for Delivery 🚚","Delivered 🎉"];
+let i=0;
+
+box.innerHTML=item.name+"<br>"+steps[i];
+
+let t=setInterval(()=>{
+i++;
+if(i>=steps.length){
+clearInterval(t);
+box.innerHTML="Delivered 🎉 Enjoy!";
+}
+else{
+box.innerHTML=item.name+"<br>"+steps[i];
+}
+},2000);
+}
+
+function rate(el){
+el.innerHTML="⭐⭐⭐⭐⭐ ✔";
+}
+
+</script>
+
+</body>
+</html>
